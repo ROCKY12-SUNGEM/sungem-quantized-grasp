@@ -80,6 +80,7 @@ More: [results and how it works](docs/project-summary.md) · [the HuskyLens-only
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
 
-No license has been chosen yet, so all rights are reserved for now. Third-party files are downloaded, not included:
+The code in this repository is under the [MIT License](LICENSE). Third-party files are downloaded, not included, and
+that license does not cover them:
 MediaPipe's model and sample pictures come from Google, and `huskylib.py` from
 [HuskyLens/HUSKYLENSPython](https://github.com/HuskyLens/HUSKYLENSPython), which states no license.
