@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv*/
+.ruff_cache/
+
+# Recordings: camera pictures, hand points and usage times
+/logs/
+
+# Made for one camera and hand by scripts/teach_husky.py --hand
+/config/hand_shape.json
+
+# Downloaded by scripts/setup_files.py
+/models/
+/test/images/
+/src/huskylib.py
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Local only: earlier drafts and a saved web page
+/legacy/
+/docs/notes/
+/aihubshell

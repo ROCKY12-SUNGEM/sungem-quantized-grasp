@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: mediapipe # 1.x needs AVX, which the target computer lacks
+      - dependency-name: numpy # limited by mediapipe
+      - dependency-name: opencv-python # limited by numpy

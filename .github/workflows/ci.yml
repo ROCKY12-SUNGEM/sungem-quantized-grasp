@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx ruff@0.17.8 check
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2 libglib2.0-0t64
+      - name: Create the environments
+        run: |
+          uv venv --python 3.12 .venv-mp
+          uv pip install --python .venv-mp/bin/python -r requirements-mp.txt
+          uv venv --python 3.11 .venv-sim
+          uv pip install --python .venv-sim/bin/python -r requirements-sim.txt
+          .venv-mp/bin/python scripts/setup_files.py
+      - run: .venv-mp/bin/python -m unittest discover -s test
+      - run: .venv-sim/bin/python -m unittest discover -s test -p test_arm_sim.py

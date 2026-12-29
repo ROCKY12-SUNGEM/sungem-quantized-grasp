@@ -1,0 +1,8 @@
+# Python 3.12
+# mediapipe 1.x needs a processor with AVX; the Celeron J4125 has none
+mediapipe==0.10.21
+numpy==1.26.4
+opencv-python==4.11.0.86
+# HuskyLens
+pyserial==3.5
+pypng==0.20220715.0

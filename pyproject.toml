@@ -1,0 +1,12 @@
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["legacy", "src/huskylib.py"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = [
+    "B023",  # the callbacks run inside the same loop step
+    "B905",  # zip() is used on purpose with different lengths
+    "E402",  # scripts add src/ to the path before importing from it
+]

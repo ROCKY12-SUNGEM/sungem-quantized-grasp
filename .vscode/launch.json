@@ -1,0 +1,51 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Arm: cascade (HuskyLens + webcam)",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-sim/bin/python",
+      "program": "${workspaceFolder}/scripts/run_arm_sim.py",
+      "args": ["--cascade", "--log-jsonl", "logs/cascade.jsonl"]
+    },
+    {
+      "name": "Arm: webcam only",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-sim/bin/python",
+      "program": "${workspaceFolder}/scripts/run_arm_sim.py",
+      "args": ["--webcam", "--log-jsonl", "logs/webcam.jsonl"]
+    },
+    {
+      "name": "Arm: keyboard only",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-sim/bin/python",
+      "program": "${workspaceFolder}/scripts/run_arm_sim.py",
+      "args": ["--keyboard"]
+    },
+    {
+      "name": "Webcam: check a new webcam",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-mp/bin/python",
+      "program": "${workspaceFolder}/scripts/check_webcam.py"
+    },
+    {
+      "name": "Webcam: show hand and gesture",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-mp/bin/python",
+      "program": "${workspaceFolder}/scripts/run_mp.py"
+    },
+    {
+      "name": "Compare: MediaPipe and HuskyLens accuracy",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-mp/bin/python",
+      "program": "${workspaceFolder}/scripts/compare_cameras.py"
+    },
+    {
+      "name": "HuskyLens: show gestures",
+      "type": "debugpy", "request": "launch", "console": "integratedTerminal",
+      "python": "${workspaceFolder}/.venv-mp/bin/python",
+      "program": "${workspaceFolder}/scripts/run_husky.py",
+      "args": ["--gestures"]
+    }
+  ]
+}
