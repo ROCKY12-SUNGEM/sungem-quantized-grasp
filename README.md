@@ -1,86 +1,96 @@
-# Gesture-controlled robot arm
+# 양자화된 모델의 엣지 디바이스 로봇 팔 조작 실험: 한국어 요약
 
-Bare-hand gestures move a simulated robot arm. A webcam with [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer)
-recognizes the gestures, and [PyBullet](https://pybullet.org) simulates a Franka Panda arm. A HuskyLens PRO can be
-connected as a second camera.
+맨손 제스처로 PyBullet 시뮬레이터 속 로봇 팔(Franka Panda)을 움직이는 실험입니다. 
+손 인식 방법으로 HuskyLens PRO, 웹캠 + MediaPipe, 두 가지를 함께 쓰는 방식을 비교했습니다.
+2026-12-29 기준이며, 실제 로봇은 아직 움직여 본 적이 없습니다. 설치와 실행 방법은 [README.md](README.md)에 있습니다.
 
-| Gesture | Arm |
+현재 실험 중 학습이 원활히 이루어지지 못하여 휴일 중 재측정하여 결론 부분을 대폭 수정할 예정입니다.
+
+## 결론
+
+- **웹캠 + MediaPipe만 쓰는 방식을 권장합니다.** 가장 좋은 측정에서 정확도 95%였고, 로그를 재생하면 네 제스처로 큐브를 집어 올린 것이 확인됩니다.
+- **HuskyLens는 맨손 제스처를 구분하지 못했습니다.** 초기 정확도는 30-50% 정도 였으나 배경 단색화, 손색상 검출을 이용하여 정밀도를 높일 수 있습니다. 이를 통하여 보조 카메라로 이용해서 개별 물체에 대한 학습을 추가 진행 예정입니다.
+- **둘을 함께 써도 나아지지 않았습니다.** 최종 판단은 웹캠이 하므로 HuskyLens의 오답은 걸러지지만, 현 단계에서는 허스키 렌즈의 보조 기능을 더 강화할 필요가 있습니다.
+
+| 제스처 | 팔 동작 |
 |---|---|
-| Open palm | Opens the gripper |
-| Fist, fingers facing the webcam | Closes the gripper |
-| Pointing up with the index finger | Raises the arm |
-| Thumbs down | Lowers the arm |
-| No hand, or unsure | Stops the arm |
+| 손바닥 펴기 | 그리퍼 열기 |
+| 주먹 (손가락이 웹캠을 향하게) | 그리퍼 닫기 |
+| 검지로 위 가리키기 | 팔 올리기 |
+| 엄지 아래로 | 팔 내리기 |
+| 손 없음 또는 불확실 | 팔 정지 |
 
-**Status:** an experiment that works in the simulator. It has never moved a real robot, and has no safety features for one.
+## 결과 비교
 
-## Set up
+### 카메라별 정확도
 
-You need Linux, [uv](https://docs.astral.sh/uv/) and a USB webcam. No webcam is needed for the demo or the tests.
-MediaPipe and PyBullet need different Python versions, so there are two environments.
+세 번 측정했고, 아래는 테스트 프로그램을 고친 뒤 가장 제대로 측정한 3차 결과입니다(352개 샘플, 한 사람, 한 장소).
 
-```bash
-uv venv --python 3.12 .venv-mp
-uv pip install --python .venv-mp/bin/python -r requirements-mp.txt
+| 보여 준 것 | MediaPipe | HuskyLens |
+|---|---|---|
+| 검지로 위 가리키기 | 100% | 1% |
+| 주먹 | 100% | 100% |
+| 손 없음 | 100% | 0% |
+| 엄지 아래로 | 90% | 0% |
+| 손바닥 펴기 | 87% | 3% |
+| **평균** | **95%** | **21%** |
 
-uv venv --python 3.11 .venv-sim
-uv pip install --python .venv-sim/bin/python -r requirements-sim.txt
+- MediaPipe의 오답 16개는 모두 "손 없음"이었습니다. 이때 팔은 멈추므로 안전한 실수입니다.
+- HuskyLens는 352개 중 349개를 주먹이라고 답했습니다. 주먹 100%는 실제로 구분한 결과가 아닙니다.
 
-.venv-mp/bin/python scripts/setup_files.py   # model, test pictures and HuskyLens library
-```
+| 측정 | MediaPipe | HuskyLens | 참고 |
+|---|---|---|---|
+| 1차 (13:06) | 80% | 20% | 사람이 준비될 때까지 기다리지 않고 측정함 |
+| 2차 (18:04) | 27% | 26% | 무효: 요청과 다른 손 모양이 많았음 |
+| 3차 (18:19) | **95%** | **21%** | 테스트를 고친 뒤 측정함 |
 
-## Run
+### 세 방식 비교
 
-Run everything from the project folder.
+함께 쓰는 방식(캐스케이드)은 HuskyLens가 먼저 추측하고 웹캠이 확인해야 팔이 움직입니다. 웹캠 사진이 연속으로 같아야 하는 횟수는 둘이 일치하면 2장, 아니면 3장입니다.
 
-```bash
-.venv-sim/bin/python scripts/run_arm_sim.py --demo       # the arm picks up a cube by itself
-.venv-mp/bin/python scripts/check_webcam.py              # check the webcam and your gestures
-.venv-sim/bin/python scripts/run_arm_sim.py --webcam     # control the arm with your hand
-```
+| | HuskyLens만 | 웹캠 + MediaPipe만 | 함께 사용 |
+|---|---|---|---|
+| 팔 명령 정확도 (3차 기록 재생) | 측정 안 함 | 88% | 88% |
+| 잘못된 동작 명령 (3차 기록 재생) | 측정 안 함 | 0개 | 0개 |
+| 실제 사용 | 50초 동안 제스처가 30번 바뀜 | 네 제스처 모두 동작, 큐브 집기 | 팔은 웹캠만 따라감 |
+| 판단 | 사용하기 어려움 | **권장** | 이점 없음 |
 
-To pick up the cube: open palm, thumbs down until the arm stops, fist, then pointing up. Click the 3D window and press
-`q` to quit. Every program has a `--help`, and VS Code lists them under Run and Debug.
+함께 쓰는 방식은 정확도를 직접 측정한 적이 없습니다. 위의 88%는 3차 기록을 실제 판단 코드(`Cascade`)에 다시 넣어 계산한 **추정값**입니다. 연속 확인을 기다리는 동안은 "정지"로 채점되므로 사진 한 장씩 채점한 95%보다 낮으며, 두 수치를 직접 비교하면 안 됩니다.
 
-| Program | Purpose |
-|---|---|
-| `scripts/run_arm_sim.py` | The arm: `--webcam`, `--cascade` (HuskyLens and webcam), `--keyboard`, `--demo`, or HuskyLens alone |
-| `scripts/compare_cameras.py` | Measure the accuracy of MediaPipe and the HuskyLens |
-| `scripts/check_webcam.py`, `run_mp.py` | Check a webcam; show the hand and gesture |
-| `scripts/teach_husky.py`, `run_husky.py` | Teach the HuskyLens; show its results |
-| `tools/` | Low-level HuskyLens connection checks |
+## 로그 요약
 
-The HuskyLens port is found automatically. Set `HUSKYLENS_PORT` if the wrong one is chosen.
+| 로그 | 기록 시각 | 기록 수 | 내용 |
+|---|---|---|---|
+| `mp_virtual.jsonl` | 12-19 | 1,825 | 손이 없는 테스트 영상으로 MediaPipe 첫 실행 |
+| `cascade.jsonl` | 12-29 12:29~12:59 | 3,325 | 함께 사용: HuskyLens는 3,323번 주먹이라고 답함. 대부분 손이 없는 상태였음 |
+| `webcam.jsonl` (1) | 12-29 13:01~13:03 | 508 | 웹캠만 사용한 첫 실행: 팔 동작 명령 11번 |
+| `webcam.jsonl` (2) | 12-29 18:23~18:24 | 249 | 큐브 집기. 원치 않은 정지 1번 |
+| `compare_..._130603` | 12-29 13:06~13:07 | 376 | 정확도 1차 |
+| `compare_..._175033` | 12-29 18:04~18:05 | 340 | 정확도 2차 |
+| `compare_..._181924` | 12-29 18:19~18:21 | 352 | 정확도 3차 |
 
-**Privacy:** `check_webcam.py` and `compare_cameras.py` save camera pictures in `logs/`. They stay on your computer, and
-git ignores that folder.
+일부 로그에는 카메라 사진이 들어 있어 저장소에 올리지 않습니다.
 
-## Test
+## 진행 과정
 
-```bash
-.venv-mp/bin/python -m unittest discover -s test
-.venv-sim/bin/python -m unittest discover -s test -p test_arm_sim.py
-```
+| 날짜 | 한 일 | 결과 |
+|---|---|---|
+| 12-12 | Coral 드라이버 설치 | 동작하지만 손 인식 모델이 없어 이후 사용하지 않음 |
+| 12-15~16 | 프로젝트와 Python 환경 만들기 |
+| 12-19 | MediaPipe 첫 실행, HuskyLens 연결 | HuskyLens는 영상 없이 인식 결과만 보냄 |
+| 12-20~22 | HuskyLens 연결 점검 도구 작성 |
+| 12-25 | MediaPipe 제스처 인식 추가, HuskyLens 전원 교체 후 학습 | 30초 동안 응답 누락 16번 → 0번 |
+| 12-26 | 시뮬레이션 팔 제작, HuskyLens로 조종 | 움직이지만 불안정하고, 손이 없어도 제스처로 인식 |
+| 12-27 | 코드와 학습 절차 수정 | 
+| 12-29 오전 | 함께 쓰는 방식 제작, HuskyLens 재학습 | 피부색 학습에 처음 성공 |
+| 12-29 오후 | 웹캠(Logitech C922) 연결, 실시간 조종, 정확도 측정 3번 | 웹캠만 쓰는 방식으로 결정 |
+| 12-29 저녁 | GitHub 공개, MIT 라이선스 추가 | 테스트 110개 통과 |
 
-## Layout
+## 한계와 다음 단계
 
-```text
-scripts/            Programs to run
-src/hand_skeleton/  Gestures, cameras and the HuskyLens
-src/arm_sim/        Arm, gesture sources and the results window
-test/               Automatic tests; no devices needed
-tools/              HuskyLens connection checks
-docs/               Results and design notes
-```
+- 한 사람이 한 장소에서 짧게 테스트했습니다. 다른 사람, 장소, 조명에서도 확인해야 합니다.
+- 손등 쪽이 웹캠을 향한 주먹은 MediaPipe가 인식하지 못합니다.
+- 엄지 위로도 "팔 올리기"에 쓸지 정해야 합니다.
+- HuskyLens는 제스처를 구분하도록 다시 학습시킬 수 있을 때만 계속 씁니다.
 
-More: [results and how it works](docs/project-summary.md) · [the HuskyLens-only attempt](docs/husky-gesture-arm-summary.md) ·
-[design notes](docs/design/)
-
-## Contributing, security and license
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the [code of conduct](CODE_OF_CONDUCT.md).
-
-The code in this repository is under the [MIT License](LICENSE). Third-party files are downloaded, not included, and
-that license does not cover them:
-MediaPipe's model and sample pictures come from Google, and `huskylib.py` from
-[HuskyLens/HUSKYLENSPython](https://github.com/HuskyLens/HUSKYLENSPython), which states no license.
+자세한 내용(영어): [결과와 작동 방식](docs/project-summary.md) · [전체 진행 기록](docs/project-history.md) · [HuskyLens만 쓴 시도](docs/husky-gesture-arm-summary.md)
